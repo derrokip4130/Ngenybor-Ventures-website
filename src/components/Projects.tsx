@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Layers, Map, Database, ArrowUpRight } from "lucide-react";
 
-export const Projects = () => {
-  const [filter, setFilter] = useState<"all" | "tours" | "data">("all");
-
-  const projects = [
+const projects = [
     {
       type: "tours",
       title: "Serengeti Expedition 2024",
@@ -51,92 +50,107 @@ export const Projects = () => {
     },
   ];
 
+export const Projects = () => {
+  const [filter, setFilter] = useState<"all" | "tours" | "data">("all");
+
   const filteredProjects =
     filter === "all" ? projects : projects.filter((p) => p.type === filter);
 
   return (
-    <section id="projects" className="py-24 bg-muted/30">
+    <section id="projects" className="py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            Our <span className="bg-gradient-primary bg-clip-text text-transparent">Portfolio</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Explore our successful projects across safari tourism and data analytics
-          </p>
+        
+        {/* Header & Filter Pill */}
+        <div className="flex flex-col items-center mb-16 space-y-8">
+          <div className="text-center space-y-4">
+            <h2 className="text-4xl md:text-6xl font-bold tracking-tighter">
+              Impact in <span className="italic font-serif text-primary">Action</span>
+            </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              From the heart of the savannah to the core of national databases.
+            </p>
+          </div>
 
-          <div className="flex justify-center gap-2 flex-wrap">
-            <Button
-              variant={filter === "all" ? "default" : "outline"}
-              onClick={() => setFilter("all")}
-              className={
-                filter === "all"
-                  ? "bg-primary hover:bg-primary-hover"
-                  : ""
-              }
-            >
-              All Projects
-            </Button>
-            <Button
-              variant={filter === "tours" ? "default" : "outline"}
-              onClick={() => setFilter("tours")}
-              className={
-                filter === "tours"
-                  ? "bg-secondary hover:bg-secondary-hover text-secondary-foreground"
-                  : ""
-              }
-            >
-              Tours
-            </Button>
-            <Button
-              variant={filter === "data" ? "default" : "outline"}
-              onClick={() => setFilter("data")}
-              className={
-                filter === "data"
-                  ? "bg-accent hover:bg-accent/90 text-accent-foreground"
-                  : ""
-              }
-            >
-              Data Projects
-            </Button>
+          <div className="inline-flex p-1 bg-muted rounded-full border border-border relative">
+            {["all", "tours", "data"].map((type) => (
+              <button
+                key={type}
+                onClick={() => setFilter(type as any)}
+                className={`relative z-10 px-6 py-2 text-sm font-medium capitalize transition-colors duration-300 ${
+                  filter === type ? "text-white" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {type === "all" ? "Everything" : type}
+                {filter === type && (
+                  <motion.div
+                    layoutId="active-pill"
+                    className="absolute inset-0 bg-primary rounded-full -z-10"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project, index) => (
-            <Card
-              key={index}
-              className="overflow-hidden hover:shadow-hover transition-smooth group"
-            >
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-4 left-4">
-                  <Badge
-                    variant="secondary"
-                    className={
-                      project.type === "tours"
-                        ? "bg-secondary text-secondary-foreground"
-                        : "bg-accent text-accent-foreground"
-                    }
-                  >
-                    {project.type === "tours" ? "Safari Tour" : "Data Project"}
-                  </Badge>
+        {/* Masonry-style Grid */}
+        <motion.div 
+          layout
+          className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project) => (
+              <motion.div
+                key={project.title}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.4 }}
+                className="break-inside-avoid group relative rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-xl transition-all duration-500"
+              >
+                {/* Image & Type Overlay */}
+                <div className="relative overflow-hidden aspect-video">
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className={`absolute inset-0 opacity-40 group-hover:opacity-0 transition-opacity duration-500 ${
+                    project.type === 'tours' ? 'bg-orange-900/20' : 'bg-blue-900/20'
+                  }`} />
+                  
+                  <div className="absolute top-4 right-4">
+                    <div className="p-2 rounded-full bg-white/90 backdrop-blur shadow-sm text-foreground">
+                      {project.type === 'tours' ? <Map className="w-4 h-4" /> : <Database className="w-4 h-4" />}
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <CardHeader>
-                <CardTitle className="text-xl">{project.title}</CardTitle>
-                <CardDescription>{project.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm font-semibold text-primary">{project.stats}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+
+                {/* Content */}
+                <div className="p-6 space-y-3">
+                  <h3 className="text-xl font-bold group-hover:text-primary transition-colors flex items-center justify-between">
+                    {project.title}
+                    <ArrowUpRight className="w-5 h-5 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                  </h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    {project.description}
+                  </p>
+                  
+                  {/* Stats Badge */}
+                  <div className="pt-4 flex items-center justify-between border-t border-border/50">
+                    <span className="text-xs uppercase tracking-widest font-bold text-muted-foreground">Result</span>
+                    <span className={`text-sm font-bold ${
+                      project.type === 'tours' ? 'text-secondary' : 'text-accent'
+                    }`}>
+                      {project.stats}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       </div>
     </section>
   );

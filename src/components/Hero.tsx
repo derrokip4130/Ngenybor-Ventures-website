@@ -1,85 +1,115 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Compass, BarChart3, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import safariHero from "@/assets/safari-hero.jpg";
 import dataHero from "@/assets/data-hero.jpg";
 
 export const Hero = () => {
+  const [hoveredSide, setHoveredSide] = useState<"safari" | "data" | null>(null);
+
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+    element?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <section id="home" className="relative min-h-[calc(100vh-4rem)] flex items-center">
-      <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-2 gap-0 items-stretch min-h-[600px]">
-          {/* Safari Panel */}
-          <div className="relative overflow-hidden rounded-l-2xl group">
-            <div
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-              style={{ backgroundImage: `url(${safariHero})` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-            <div className="relative h-full flex flex-col justify-end p-8 md:p-12 text-white">
-              <div className="space-y-4">
-                <h3 className="text-3xl md:text-4xl font-bold">
-                  Experience Africa's Wonder
-                </h3>
-                <p className="text-lg text-white/90">
-                  Discover unforgettable safari adventures with expert guides
-                </p>
-                <Button
-                  size="lg"
-                  onClick={() => scrollToSection("tours")}
-                  className="bg-secondary hover:bg-secondary-hover text-secondary-foreground shadow-hover transition-smooth"
-                >
-                  Explore Safaris
-                </Button>
-              </div>
-            </div>
-          </div>
+    <section id="home" className="relative h-[calc(100vh-4rem)] overflow-hidden bg-background">
+      {/* Central Tagline (Top) */}
+      <div className="absolute top-12 left-0 right-0 z-20 text-center px-4 pointer-events-none">
+        <motion.h1 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-4xl md:text-6xl font-bold tracking-tight text-white drop-shadow-lg"
+        >
+          Empowering Capacity Through{" "}
+          <span className="text-secondary">Data & Innovation</span>
+        </motion.h1>
+      </div>
 
-          {/* Data Analytics Panel */}
-          <div className="relative overflow-hidden rounded-r-2xl group">
-            <div
-              className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-              style={{ backgroundImage: `url(${dataHero})` }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-            <div className="relative h-full flex flex-col justify-end p-8 md:p-12 text-white">
-              <div className="space-y-4">
-                <h3 className="text-3xl md:text-4xl font-bold">
-                  Empowering Through Data
-                </h3>
-                <p className="text-lg text-white/90">
-                  Transform your organization with cutting-edge analytics
-                </p>
-                <Button
-                  size="lg"
-                  onClick={() => scrollToSection("data-services")}
-                  className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-hover transition-smooth"
-                >
-                  Explore Data Services
-                </Button>
+      <div className="flex h-full w-full flex-col md:flex-row">
+        {/* Safari Panel */}
+        <motion.div
+          onMouseEnter={() => setHoveredSide("safari")}
+          onMouseLeave={() => setHoveredSide(null)}
+          animate={{ flex: hoveredSide === "safari" ? 1.5 : hoveredSide === "data" ? 0.5 : 1 }}
+          className="relative flex flex-1 items-end overflow-hidden transition-all duration-500 ease-in-out border-r border-white/10"
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-1000"
+            style={{ 
+              backgroundImage: `url(${safariHero})`,
+              transform: hoveredSide === "safari" ? "scale(1.05)" : "scale(1)" 
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+          
+          <div className="relative z-10 p-8 md:p-16 w-full">
+            <motion.div 
+              layout
+              className="max-w-md space-y-4 backdrop-blur-md bg-white/5 p-6 rounded-2xl border border-white/10"
+            >
+              <div className="flex items-center gap-3 text-secondary">
+                <Compass className="w-8 h-8" />
+                <span className="uppercase tracking-widest text-sm font-semibold">Adventure</span>
               </div>
-            </div>
+              <h3 className="text-3xl md:text-5xl font-bold text-white">Experience Africa's Wonder</h3>
+              <p className="text-white/80">Unforgettable safari adventures led by 30-year veterans.</p>
+              <Button
+                size="lg"
+                onClick={() => scrollToSection("tours")}
+                className="group bg-secondary hover:bg-white text-black transition-all"
+              >
+                Explore Safaris <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Tagline */}
-        <div className="text-center mt-16 space-y-6">
-          <h1 className="text-4xl md:text-6xl font-bold">
-            Empowering Capacity Through{" "}
-            <span className="bg-gradient-primary bg-clip-text text-transparent">
-              Data and Innovation
-            </span>
-          </h1>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Combining 30+ years of statistical expertise with world-class safari experiences,
-            we bridge the gap between nature and technology.
-          </p>
-        </div>
+        {/* Data Panel */}
+        <motion.div
+          onMouseEnter={() => setHoveredSide("data")}
+          onMouseLeave={() => setHoveredSide(null)}
+          animate={{ flex: hoveredSide === "data" ? 1.5 : hoveredSide === "safari" ? 0.5 : 1 }}
+          className="relative flex flex-1 items-end overflow-hidden transition-all duration-500 ease-in-out"
+        >
+          <div
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-1000"
+            style={{ 
+              backgroundImage: `url(${dataHero})`,
+              transform: hoveredSide === "data" ? "scale(1.05)" : "scale(1)" 
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+
+          <div className="relative z-10 p-8 md:p-16 w-full">
+            <motion.div 
+              layout
+              className="max-w-md space-y-4 backdrop-blur-md bg-white/5 p-6 rounded-2xl border border-white/10"
+            >
+              <div className="flex items-center gap-3 text-accent">
+                <BarChart3 className="w-8 h-8" />
+                <span className="uppercase tracking-widest text-sm font-semibold">Analytics</span>
+              </div>
+              <h3 className="text-3xl md:text-5xl font-bold text-white">Empowering Through Data</h3>
+              <p className="text-white/80">Statistical expertise to transform your organization.</p>
+              <Button
+                size="lg"
+                onClick={() => scrollToSection("data-services")}
+                className="group bg-accent hover:bg-white text-white hover:text-black transition-all"
+              >
+                Data Services <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Button>
+            </motion.div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Sub-tagline Footer */}
+      <div className="absolute bottom-8 left-0 right-0 z-20 hidden md:block px-4 pointer-events-none">
+        <p className="text-center text-white/60 max-w-2xl mx-auto italic">
+          Bridging the gap between nature and technology through 30+ years of expertise.
+        </p>
       </div>
     </section>
   );

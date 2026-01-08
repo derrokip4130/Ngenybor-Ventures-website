@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
-import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-export const Testimonials = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const testimonials = [
+const testimonials = [
     {
       name: "Sarah Johnson",
       role: "Wildlife Photographer",
@@ -41,87 +40,149 @@ export const Testimonials = () => {
     },
   ];
 
-  const nextTestimonial = () => {
+export const Testimonials = () => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0); // -1 for left, 1 for right
+
+  const nextTestimonial = useCallback(() => {
+    setDirection(1);
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-  };
+  }, []);
 
   const prevTestimonial = () => {
+    setDirection(-1);
     setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
   useEffect(() => {
-    const interval = setInterval(nextTestimonial, 5000);
+    const interval = setInterval(nextTestimonial, 6000);
     return () => clearInterval(interval);
-  }, []);
+  }, [nextTestimonial]);
 
-  const currentTestimonial = testimonials[currentIndex];
+  const current = testimonials[currentIndex];
+  const isSafari = current.type === "safari";
+
+  const variants = {
+    enter: (direction: number) => ({
+      x: direction > 0 ? 100 : -100,
+      opacity: 0,
+    }),
+    center: {
+      zIndex: 1,
+      x: 0,
+      opacity: 1,
+    },
+    exit: (direction: number) => ({
+      zIndex: 0,
+      x: direction < 0 ? 100 : -100,
+      opacity: 0,
+    }),
+  };
 
   return (
-    <section className="py-24">
+    <section className="py-24 bg-slate-50 overflow-hidden" id="testimonials">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            What Our <span className="text-secondary">Clients Say</span>
+        <div className="text-center mb-16 space-y-4">
+          <h2 className="text-4xl md:text-6xl font-bold tracking-tighter">
+            What Our <span className={isSafari ? "text-secondary" : "text-accent"}>Clients Say</span>
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Trusted by travelers and organizations worldwide
+          <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+            Real stories from our global community of adventurers and professionals.
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto relative">
-          <Card className="shadow-elegant">
-            <CardContent className="p-8 md:p-12">
-              <div className="flex flex-col md:flex-row gap-8 items-center">
-                <div className="flex-shrink-0">
-                  
+        <div className="max-w-5xl mx-auto relative px-12">
+          <div className="relative h-[450px] md:h-[350px] flex items-center">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={currentIndex}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ x: { type: "spring", stiffness: 300, damping: 30 }, opacity: { duration: 0.4 } }}
+                className="absolute inset-0 grid md:grid-cols-12 gap-8 items-center bg-white rounded-[2.5rem] p-8 md:p-12 shadow-xl border border-border/50"
+              >
+                {/* Background Pattern Overlay */}
+                <div className={cn(
+                  "absolute inset-0 opacity-[0.03] pointer-events-none rounded-[2.5rem]",
+                  isSafari 
+                    ? "[background-image:radial-gradient(#000_1px,transparent_1px)] [background-size:20px_20px]" 
+                    : "[background-image:linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] [background-size:24px_24px]"
+                )} />
+
+                {/* Profile Image */}
+                <div className="md:col-span-4 flex justify-center relative">
+                  <div className={cn(
+                    "relative w-32 h-32 md:w-48 md:h-48 rounded-2xl overflow-hidden p-1 transition-colors duration-500",
+                    isSafari ? "bg-secondary" : "bg-accent"
+                  )}>
+                    <img src={current.image} alt={current.name} className="w-full h-full object-cover rounded-xl" />
+                  </div>
+                  <Quote className={cn(
+                    "absolute -bottom-4 -right-4 w-12 h-12 opacity-20",
+                    isSafari ? "text-secondary" : "text-accent"
+                  )} />
                 </div>
-                <div className="flex-1 text-center md:text-left">
-                  <div className="flex justify-center md:justify-start gap-1 mb-4">
-                    {[...Array(currentTestimonial.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-secondary text-secondary" />
+
+                {/* Content */}
+                <div className="md:col-span-8 text-center md:text-left space-y-6">
+                  <div className="flex justify-center md:justify-start gap-1">
+                    {[...Array(current.rating)].map((_, i) => (
+                      <Star key={i} className={cn("w-5 h-5 fill-current", isSafari ? "text-secondary" : "text-accent")} />
                     ))}
                   </div>
-                  <p className="text-lg md:text-xl text-foreground mb-6 italic">
-                    "{currentTestimonial.text}"
+                  <p className="text-xl md:text-2xl font-medium leading-relaxed italic text-slate-700">
+                    "{current.text}"
                   </p>
                   <div>
-                    <p className="font-semibold text-lg">{currentTestimonial.name}</p>
-                    <p className="text-muted-foreground">{currentTestimonial.role}</p>
+                    <h4 className="text-lg font-bold text-slate-900">{current.name}</h4>
+                    <p className="text-muted-foreground font-medium">{current.role}</p>
                   </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-          <div className="flex justify-center gap-4 mt-8">
+          {/* Navigation Controls */}
+          <div className="absolute top-1/2 -translate-y-1/2 -left-4 -right-4 flex justify-between pointer-events-none">
             <Button
               variant="outline"
               size="icon"
               onClick={prevTestimonial}
-              className="rounded-full hover:bg-primary hover:text-primary-foreground transition-smooth"
+              className="h-12 w-12 rounded-full bg-white shadow-lg pointer-events-auto hover:bg-slate-50"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-6 h-6" />
             </Button>
-            <div className="flex items-center gap-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentIndex(index)}
-                  className={`w-2 h-2 rounded-full transition-smooth ${
-                    index === currentIndex ? "bg-primary w-8" : "bg-muted-foreground/30"
-                  }`}
-                />
-              ))}
-            </div>
             <Button
               variant="outline"
               size="icon"
               onClick={nextTestimonial}
-              className="rounded-full hover:bg-primary hover:text-primary-foreground transition-smooth"
+              className="h-12 w-12 rounded-full bg-white shadow-lg pointer-events-auto hover:bg-slate-50"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-6 h-6" />
             </Button>
           </div>
+        </div>
+
+        {/* Progress Dots / Bar */}
+        <div className="flex justify-center gap-3 mt-12">
+          {testimonials.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => {
+                setDirection(index > currentIndex ? 1 : -1);
+                setCurrentIndex(index);
+              }}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-500",
+                index === currentIndex 
+                  ? `w-12 ${isSafari ? 'bg-secondary' : 'bg-accent'}` 
+                  : "w-3 bg-slate-200"
+              )}
+            />
+          ))}
         </div>
       </div>
     </section>
