@@ -93,21 +93,8 @@ export const Header = () => {
 
         {/* Desktop CTAs */}
         <div className="hidden lg:flex items-center gap-3">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => scrollToSection("contact")}
-            className="hover:bg-accent/10 hover:text-accent"
-          >
-            Contact
-          </Button>
-          <Button 
-            size="sm" 
-            onClick={() => scrollToSection("tours")}
-            className="bg-secondary text-secondary-foreground hover:scale-105 transition-transform"
-          >
-            Book Safari
-          </Button>
+          
+          
         </div>
 
         {/* Mobile Toggle */}

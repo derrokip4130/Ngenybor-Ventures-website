@@ -76,13 +76,7 @@ export const Contact = () => {
                 ))}
               </div>
 
-              <div className="mt-12 p-6 bg-white rounded-2xl border border-slate-100 shadow-sm">
-                <div className="flex items-center gap-2 text-green-600 font-bold mb-2">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span className="text-sm">Available for Consultations</span>
-                </div>
-                <p className="text-sm text-slate-500">Our regional experts are currently accepting new projects for Q3 2026.</p>
-              </div>
+              
             </div>
 
             {/* Styled Map */}

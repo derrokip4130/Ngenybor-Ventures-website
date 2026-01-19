@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Camera, MapPin, Clock, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { TourModal } from "./TourModal"
 
 import package1 from "@/assets/safari-package-1.jpg";
 import package2 from "@/assets/safari-package-2.jpg";
@@ -46,6 +48,7 @@ const safariPackages = [
 ];
 
 export const ToursSection = () => {
+  const [selectedTour, setSelectedTour] = useState<any | null>(null);
   return (
     <section id="tours" className="py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4">
@@ -114,7 +117,10 @@ export const ToursSection = () => {
                   {pkg.description}
                 </p>
 
-                <Button className="w-full bg-white text-black hover:bg-secondary hover:text-white transition-all rounded-xl py-6 flex items-center justify-center gap-2">
+                <Button
+                  onClick={() => setSelectedTour(pkg)}
+                  className="w-full bg-white text-black hover:bg-secondary hover:text-white"
+                >
                   Explore Expedition <ArrowUpRight className="w-4 h-4" />
                 </Button>
               </div>
@@ -122,6 +128,14 @@ export const ToursSection = () => {
           ))}
         </div>
       </div>
+      <AnimatePresence>
+        {selectedTour && (
+          <TourModal
+            tour={selectedTour}
+            onClose={() => setSelectedTour(null)}
+          />
+        )}
+      </AnimatePresence>
     </section>
   );
 };
